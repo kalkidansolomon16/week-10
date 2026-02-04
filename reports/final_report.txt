@@ -1,0 +1,239 @@
+FINAL REPORT — Forecasting Financial Inclusion in Ethiopia (KAIM Week 10)
+Author: tiegi
+Date: 2026-02-05
+
+1) Executive summary
+Selam Analytics developed a lightweight, reproducible forecasting system to track Ethiopia’s digital financial transformation and project two Global Findex-style outcomes:
+
+- ACCESS (Account Ownership Rate): share of adults (15+) with an account at a financial institution OR who used mobile money in the past 12 months.
+- USAGE (Digital Payment Adoption): share of adults who made/received a digital payment in the past 12 months.
+
+Given sparse survey history, we combined:
+- Trend regression for ACCESS (OLS on Findex points), plus scenario-based adjustments using the provided event→indicator impact links (treated as priors).
+- Scenario-based projection for USAGE anchored on the 2024 point, informed by supply-side proxy growth (P2P vs ATM).
+
+Outputs include:
+- Enriched unified dataset with documented additions (Task 1)
+- EDA notebook with key insights and limitations (Task 2)
+- Event impact association matrix and checks (Task 3)
+- Forecasts for 2025–2027 with uncertainty + scenarios (Task 4)
+- Streamlit dashboard for interactive exploration and downloads (Task 5)
+
+2) Data and schema
+Primary inputs (provided):
+- data/ethiopia_fi_unified_data.xlsx
+  - Sheet: ethiopia_fi_unified_data (observations, events, targets)
+  - Sheet: Impact_sheet (impact links: parent_id links to event record_id)
+- data/reference_codes.xlsx (valid codes for categorical fields)
+
+Key design principle:
+- Events are neutral (category is “policy”, “product_launch”, etc.) and are NOT pre-assigned to pillars.
+- Effects on pillars/indicators are captured via impact links (record_type=impact_link) that connect events to related indicators.
+
+3) Reproducibility and how to run
+From the repo root:
+1) pip install -r requirements.txt
+2) python -m src.fi_forecast.export_raw
+3) python -m src.fi_forecast.run_task1_enrich
+4) streamlit run dashboard/app.py
+
+END OF REPORT
+
+FINAL REPORT — Forecasting Financial Inclusion in Ethiopia (KAIM Week 10)
+Author: tiegi
+Date: 2026-02-05
+
+1) Executive summary
+Selam Analytics developed a lightweight, reproducible forecasting system to track Ethiopia’s digital financial transformation and project two Global Findex-style outcomes:
+
+- ACCESS (Account Ownership Rate): share of adults (15+) with an account at a financial institution OR who used mobile money in the past 12 months.
+- USAGE (Digital Payment Adoption): share of adults who made/received a digital payment in the past 12 months.
+
+Given sparse survey history, we combined:
+- Trend regression for ACCESS (OLS on Findex points), plus scenario-based adjustments using the provided event→indicator impact links (treated as priors).
+- Scenario-based projection for USAGE anchored on the 2024 point, informed by supply-side proxy growth (P2P vs ATM).
+
+Outputs include:
+- Enriched unified dataset with documented additions (Task 1)
+- EDA notebook with key insights and limitations (Task 2)
+- Event impact association matrix and checks (Task 3)
+- Forecasts for 2025–2027 with uncertainty + scenarios (Task 4)
+- Streamlit dashboard for interactive exploration and downloads (Task 5)
+
+2) Data and schema
+Primary inputs (provided):
+- data/ethiopia_fi_unified_data.xlsx
+  - Sheet: ethiopia_fi_unified_data (observations, events, targets)
+  - Sheet: Impact_sheet (impact links: parent_id links to event record_id)
+- data/reference_codes.xlsx (valid codes for categorical fields)
+
+Key design principle:
+- Events are neutral (category is “policy”, “product_launch”, etc.) and are NOT pre-assigned to pillars.
+- Effects on pillars/indicators are captured via impact links (record_type=impact_link) that connect events to related indicators.
+
+Reproducible exports:
+- data/raw/ethiopia_fi_unified_data.csv
+- data/raw/impact_links.csv
+- data/raw/reference_codes.csv
+
+3) Task 1 — Data exploration and enrichment
+What we did:
+- Implemented loaders + schema validation in src/fi_forecast/
+- Exported Excel to canonical CSVs (data/raw/)
+- Created an “enriched” analysis dataset (data/processed/ethiopia_fi_unified_enriched.csv)
+- Logged every addition in data_enrichment_log.md
+
+Additions made (minimal essential enrichment):
+- Added ACC_OWNERSHIP for 2011 (14%) to complete the 2011–2024 trajectory referenced by the challenge document.
+- Added USG_DIGITAL_PAYMENT for 2024 (~35%) as an approximate anchor point referenced by the challenge document.
+
+Important note on confidence:
+- The 2024 USAGE point is stored as low confidence because it is approximate (“~35%”) pending replacement with an exact World Bank Findex value.
+
+4) Task 2 — Exploratory data analysis (EDA)
+Notebook: notebooks/02_task2_eda.ipynb
+
+Core findings (5+ insights):
+1. ACCESS rose strongly from 2011 to 2021 but slowed sharply from 2021 to 2024.
+   - Findex-style points in the dataset: 2011=14%, 2014=22%, 2017=35%, 2021=46%, 2024=49%.
+   - The latest jump is only +3pp (2021→2024) despite rapid mobile money ecosystem growth.
+
+2. Large gender gap in 2021 ACCESS.
+   - Account ownership in 2021 is substantially higher for men than women (male=56%, female=36% in the dataset).
+
+3. USAGE supply-side signals (P2P) accelerated in 2024–2025.
+   - P2P transaction count grows strongly.
+   - The P2P/ATM crossover ratio exceeds 1, implying interoperable P2P transfers surpass ATM withdrawals in that period.
+
+4. The event catalog includes multiple high-salience interventions suitable for intervention modeling:
+   - Telebirr launch (2021-05-17)
+   - Safaricom Ethiopia commercial launch (2022-08-01)
+   - M‑Pesa Ethiopia launch (2023-08-01)
+   - Fayda digital ID rollout (2024-01-01)
+   - P2P > ATM milestone (2024-10-01)
+   - M‑Pesa + EthSwitch integration (2025-10-27)
+   - EthioPay instant payment system launch (2025-12-18)
+
+5. The largest analytical limitation is sparse survey-defined USAGE history.
+   - We have only an approximate 2024 point for “digital payment adoption” consistent with the Findex definition.
+   - This drives wide uncertainty for USAGE forecasts and motivates scenario-based projection.
+
+Data gaps / limitations documented:
+- Sparse coverage for key survey outcomes (especially USAGE).
+- Mixed definitions and time granularity across supply-side series (operator/infra/transaction metrics).
+- Some approximate values explicitly marked low confidence.
+
+5) Task 3 — Event impact modeling
+Notebook: notebooks/03_task3_event_impact_modeling.ipynb
+
+Method:
+- Loaded impact links (data/raw/impact_links.csv)
+- Joined them to event metadata (events in the unified dataset)
+- Built an event→indicator association matrix (pivot table of impact_estimate)
+- Visualized the matrix and performed limited sanity checks where pre/post comparisons were feasible
+
+Interpretation:
+- The provided impact links encode assumed effect sizes and lags (impact_estimate, lag_months).
+- We treat these as structured priors that can be used to augment baseline trend forecasts.
+
+Limitations:
+- Because Findex-style outcomes are sparse, empirical validation of each event effect is weak; uncertainty must remain wide.
+
+6) Task 4 — Forecasting (2025–2027)
+Notebook: notebooks/04_task4_forecasting.ipynb
+
+6.1 ACCESS forecasting (ACC_OWNERSHIP)
+Baseline model:
+- OLS trend regression on Findex points (2011, 2014, 2017, 2021, 2024)
+
+Event augmentation:
+- For ACCESS, two priors exist in the provided impact links for ACC_OWNERSHIP:
+  - EVT_0001 (Telebirr launch): +15pp with 12-month lag (medium confidence)
+  - EVT_0004 (Fayda digital ID rollout): +10pp with 24-month lag (medium confidence)
+- Scenarios scale the prior effect sizes:
+  - pessimistic: 25% of prior magnitudes
+  - base: 50% of prior magnitudes
+  - optimistic: 100% of prior magnitudes
+
+ACCESS forecasts (% adults with an account), with wide uncertainty:
+
+Scenario: pessimistic
+2025: 58.57  (low 44.06, high 73.08)
+2026: 63.91  (low 47.62, high 80.20)
+2027: 66.76  (low 49.89, high 83.62)
+
+Scenario: base
+2025: 62.32  (low 45.93, high 78.70)
+2026: 70.16  (low 50.74, high 89.58)
+2027: 73.01  (low 53.02, high 92.99)
+
+Scenario: optimistic
+2025: 69.82  (low 49.68, high 89.95)
+2026: 82.66  (low 56.99, high 108.33)  NOTE: values above 100 are a modeling artifact; practical ceiling is 100%.
+2027: 85.51  (low 59.27, high 111.74)  NOTE: values above 100 are a modeling artifact; practical ceiling is 100%.
+
+Interpretation:
+- The baseline trend alone projects mid-to-high 50s by 2025 and low 60s by 2027.
+- When event priors are applied, the system projects materially higher ACCESS under base/optimistic scenarios, but uncertainty is very wide.
+
+6.2 USAGE forecasting (USG_DIGITAL_PAYMENT)
+Because survey-defined USAGE is extremely sparse, we used:
+- An anchored linear projection from the latest 2024 point (~35%)
+- Scenario-based yearly increases (pp/year) informed by the observed 2024→2025 growth of P2P transaction count as a proxy signal
+- Wide uncertainty bands to reflect data limitations
+
+USAGE forecasts (% adults making/receiving a digital payment):
+
+Scenario: pessimistic (assumed +3.0pp/year)
+2025: 38.00  (low 28.50, high 48.00)
+2026: 41.00  (low 30.00, high 53.00)
+2027: 44.00  (low 31.50, high 58.00)
+
+Scenario: base (assumed +5.90pp/year)
+2025: 40.90  (low 31.40, high 50.90)
+2026: 46.79  (low 35.79, high 58.79)
+2027: 52.69  (low 40.19, high 66.69)
+
+Scenario: optimistic (assumed +8.90pp/year)
+2025: 43.90  (low 34.40, high 53.90)
+2026: 52.79  (low 41.79, high 64.79)
+2027: 61.69  (low 49.19, high 75.69)
+
+Interpretation:
+- USAGE projections rise materially by 2027 under base/optimistic scenarios, but are sensitive to the assumed annual increase and should be read as scenario ranges, not point forecasts.
+
+7) Task 5 — Dashboard
+App: dashboard/app.py (Streamlit)
+
+Main capabilities:
+- Overview page: key metrics cards (ACCESS, USAGE, crossover ratio, Telebirr users) + growth highlight
+- Trends page: interactive time-series with date range selector + coverage heatmap
+- Forecasts page: interactive scenario selector and sliders, uncertainty ribbons, and CSV download of forecasts
+- Inclusion projections page: account ownership vs target lines and quick policy-oriented answers
+- Data & Impact Links page: event timeline, impact links table, and filtered data download
+
+Run locally:
+- streamlit run dashboard/app.py
+
+8) Reproducibility and how to run
+From the repo root:
+1) pip install -r requirements.txt
+2) python -m src.fi_forecast.export_raw
+3) python -m src.fi_forecast.run_task1_enrich
+4) streamlit run dashboard/app.py
+
+9) Key limitations and future work
+Limitations:
+- USAGE (digital payment adoption) lacks historical survey points; uncertainty is inherently large.
+- Impact links are assumptions/priors, not fully identified causal effects in Ethiopia; validation is limited.
+- Some indicators mix definitions (registered vs active users, transaction metrics vs survey adoption).
+
+Recommended next steps:
+- Replace approximate 2024 USG_DIGITAL_PAYMENT with exact World Bank Findex value(s) and add historical Findex USAGE points if available.
+- Add additional observations from credible sources (NBE, ITU, GSMA, IMF FAS) following the unified schema.
+- Formalize event effects using regression with intervention variables when sufficient time series becomes available.
+- Add clamping/transformations (e.g., logistic) to enforce 0–100% bounds on forecast outputs.
+
+END OF REPORT
+
+

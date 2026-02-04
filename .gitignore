@@ -1,0 +1,47 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Data outputs (keep directories tracked; ignore common generated artifacts)
+data/processed/*.parquet
+data/processed/*.pkl
+data/processed/*.joblib
+reports/figures/*.png
+reports/figures/*.html
+models/*.pkl
+models/*.joblib
+
+# Streamlit
+.streamlit/secrets.toml
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Data outputs (keep directories tracked; ignore common generated artifacts)
+data/processed/*.parquet
+data/processed/*.pkl
+data/processed/*.joblib
+reports/figures/*.png
+reports/figures/*.html
+models/*.pkl
+models/*.joblib
+
+# Streamlit
+.streamlit/secrets.toml
+
+

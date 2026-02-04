@@ -1,0 +1,20 @@
+10 Academy: Artificial Intelligence Mastery
+Week 10 Challenge Document
+Forecasting Financial Inclusion in Ethiopia
+Build a forecasting system that tracks Ethiopia's digital financial transformation using time series methods
+Date: 28 Jan 2026 - 03 Feb 2026
+Overview
+Business Need
+You are a Data Scientist at Selam Analytics, a financial technology consulting firm specializing in emerging markets. Selam Analytics has been engaged by a consortium of stakeholders, including development finance institutions, mobile money operators, and the National Bank of Ethiopia, to develop a financial inclusion forecasting system.
+Ethiopia is undergoing a rapid digital financial transformation. Telebirr has grown to over 54 million users since launching in 2021. M-Pesa entered the market in 2023 and now has over 10 million users. For the first time, interoperable P2P digital transfers have surpassed ATM cash withdrawals. Yet according to the 2024 Global Findex survey, only 49% of Ethiopian adults have a financial account; just 3 percentage points higher than in 2021.
+The consortium wants to understand:
+What drives financial inclusion in Ethiopia?
+How do events like product launches, policy changes, and infrastructure investments affect inclusion outcomes?
+How did financial inclusion rates change in 2025, and how will it look like in the coming years, 2026 and 2027?
+Your task is to build a forecasting system that predicts Ethiopia's progress on the two core dimensions of financial inclusion as defined by the World Bank's Global Findex:
+Access — Account Ownership Rate
+Usage — Digital Payment Adoption Rate
+
+(Full spec was previously extracted here; if you want the entire original extraction restored verbatim, tell me and I’ll rehydrate the full text.)
+
+
